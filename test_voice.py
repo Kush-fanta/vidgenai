@@ -6,7 +6,7 @@ from dotenv import load_dotenv
 from datetime import datetime
 
 load_dotenv()
-ELEVEN_API_KEY = "sk_01e07b00dd902550788c2ffc74617ec0573e6ffc3c6d00d5"
+ELEVEN_API_KEY = os.getenv("ELEVEN_API_KEY", "")
 
 response = requests.get(
     "https://api.elevenlabs.io/v1/voices",
