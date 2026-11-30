@@ -10,13 +10,23 @@ load_dotenv()
 from langchain_core.prompts import PromptTemplate
 from openai import OpenAI
 
+from app.settings import settings
+
 
 def sanitize_model_json(text: str) -> str:
+    """Extract the JSON object from an LLM reply.
+
+    Tolerates reasoning-model output: <think> blocks, leading/trailing prose and
+    ```json fences anywhere in the reply. A None reply becomes "".
+    """
+    if text is None:
+        return ""
     if not isinstance(text, str):
         return text
-    t = text.strip()
-    t = re.sub(r"^\s*```[a-zA-Z]*\s*", "", t)
-    t = re.sub(r"\s*```\s*$", "", t).strip()
+    t = re.sub(r"<think>.*?</think>", "", text, flags=re.DOTALL).strip()
+    fence = re.search(r"```[a-zA-Z]*\s*(.*?)```", t, flags=re.DOTALL)
+    if fence:
+        t = fence.group(1).strip()
     start = t.find("{"); end = t.rfind("}")
     if start != -1 and end != -1 and end > start:
         t = t[start:end+1]
@@ -82,7 +92,8 @@ Query:
     client = OpenAI(base_url="https://openrouter.ai/api/v1", api_key=_get_openrouter_key())
 
     response = client.chat.completions.create(
-        model="nvidia/nemotron-3-nano-30b-a3b:free",
+        model=settings.OPENROUTER_TEXT_MODEL,
+        response_format={"type": "json_object"},
         messages=[
             {"role": "system", "content": "Return valid JSON only."},
             {"role": "user", "content": prompt.format(

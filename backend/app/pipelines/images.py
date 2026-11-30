@@ -11,6 +11,8 @@ load_dotenv()
 
 from openai import OpenAI
 
+from app.settings import settings
+
 
 def _get_openrouter_key() -> str:
     k = (os.getenv("OPENROUTER_API_KEY") or "").strip().strip('"').strip("'")
@@ -58,11 +60,14 @@ def generate_image_for_scene_keywords(keywords: str, scene_id: str, workdir: str
 
     try:
         nemotron = client.chat.completions.create(
-            model="nvidia/nemotron-3-nano-30b-a3b:free",
+            model=settings.OPENROUTER_TEXT_MODEL,
             messages=[{"role": "user", "content": prompt_for_nemotron}],
-            max_tokens=100
+            # reasoning models spend part of max_tokens on reasoning
+            max_tokens=1024
         )
-        refined_prompt = nemotron.choices[0].message.content.strip()
+        refined_prompt = (nemotron.choices[0].message.content or "").strip()
+        if not refined_prompt:
+            raise ValueError("empty prompt from text model")
     except Exception:
         refined_prompt = f"Documentary photo, Indian context, realistic, no text, no faces. Topic: {keywords}"
 

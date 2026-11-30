@@ -264,12 +264,14 @@ Original scene (rewrite this):
 
             try:
                 resp = client.chat.completions.create(
-                    model="google/gemini-2.5-flash-lite",
+                    model=settings.OPENROUTER_TEXT_MODEL,
+                    response_format={"type": "json_object"},
                     messages=[
                         {"role": "system", "content": "Return JSON only."},
                         {"role": "user", "content": prompt}
                     ],
-                    max_tokens=600
+                    # reasoning models spend part of max_tokens on reasoning
+                    max_tokens=2048
                 )
 
                 raw = resp.choices[0].message.content

@@ -37,6 +37,9 @@ class Settings:
     DEBUG: bool = field(default_factory=lambda: _bool_env("DEBUG", False))
 
     OPENROUTER_API_KEY: str = field(default_factory=lambda: (os.getenv("OPENROUTER_API_KEY") or "").strip())
+    # Text-generation model (scripts, scene rewrites, image-prompt refinement).
+    # Image generation keeps its own model in app/pipelines/images.py.
+    OPENROUTER_TEXT_MODEL: str = field(default_factory=lambda: (os.getenv("OPENROUTER_TEXT_MODEL") or "baidu/ernie-5.5-flash-preview:free").strip())
     ELEVEN_API_KEY: str = field(default_factory=lambda: (os.getenv("ELEVEN_API_KEY") or "").strip())
 
     ELEVEN_VOICE_POOLS_PATH: str = field(default_factory=lambda: os.getenv("ELEVEN_VOICE_POOLS_PATH", "app/pipelines/voice_pools.json"))
